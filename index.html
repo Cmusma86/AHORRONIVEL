@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="description" content="AhorroNivel: Retos progresivos de ahorro desbloqueables del 1 al 300." />
+  <!-- Soporte PWA para iOS / Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AhorroNivel" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <title>AhorroNivel — Reto de Ahorro Progresivo</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Animaciones suaves para casillas y confeti */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out;
+    }
+    .tile-suggested {
+      animation: pulseRing 1.5s infinite;
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 90;
+      animation: confettiFall linear forwards;
+    }
+    /* Ocultar scrollbar en la barra horizontal de niveles */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Marca -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-500/30 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">AhorroNivel</h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">Reto progresivo de ahorro</p>
+        </div>
+      </div>
+
+      <!-- Acciones del header -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-install-pwa" class="hidden px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1.5" title="Instalar en tu dispositivo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Instalar</span>
+        </button>
+
+        <button id="btn-open-pro" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-sm shadow-amber-500/20 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          <span id="btn-open-pro-label">Hazte Pro</span>
+        </button>
+
+        <button id="btn-toggle-theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Cambiar tema">
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <button id="btn-open-settings" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Configuración y respaldo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-5 pb-28">
+
+    <!-- Selector de niveles -->
+    <section aria-label="Niveles de ahorro">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tus retos por nivel</h2>
+        <span id="total-global-saved" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Total acumulado: $0</span>
+      </div>
+      <div id="levels-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Se renderiza dinámicamente -->
+      </div>
+    </section>
+
+    <!-- Tarjeta de progreso del nivel actual -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="level-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">Nivel 1: Reto Inicial</h2>
+            <span id="level-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">GRATIS · 1 al 20</span>
+          </div>
+          <p id="level-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Selecciona una o varias casillas para registrar tu ahorro.</p>
+        </div>
+        <div class="text-left sm:text-right">
+          <div id="level-percent" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 leading-none">0%</div>
+          <div id="level-tiles-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0 de 20 casillas</div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+        <div id="level-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <!-- Métricas -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-2.5 sm:p-3 border border-emerald-100 dark:border-emerald-900/50">
+          <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Ahorrado</p>
+          <p id="stat-saved" class="text-sm sm:text-base font-extrabold text-emerald-800 dark:text-emerald-200 mt-0.5 truncate">$0</p>
+        </div>
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2.5 sm:p-3 border border-slate-200 dark:border-slate-700/60">
+          <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Falta</p>
+          <p id="stat-remaining" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">$0</p>
+        </div>
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2.5 sm:p-3 border border-slate-200 dark:border-slate-700/60">
+          <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Meta total</p>
+          <p id="stat-goal" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">$0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Asistente inteligente de combinaciones -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+        <div class="flex-1">
+          <label for="assistant-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Asistente: ¿Cuánto tienes para ahorrar hoy?
+          </label>
+          <div class="relative">
+            <span id="assistant-currency-symbol" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+            <input id="assistant-amount" type="number" min="1" step="any" placeholder="Ej: 40000" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-find-combo" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm shadow-emerald-600/20 transition">
+            Buscar casillas
+          </button>
+          <button id="btn-clear-suggestion" class="hidden px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition" title="Limpiar sugerencia">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Mensaje de feedback del asistente -->
+      <div id="assistant-feedback" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-semibold"></div>
+    </section>
+
+    <!-- Filtros y cuadrícula de casillas -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Plantilla de casillas</h3>
+        <div class="flex bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl gap-1">
+          <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">Todas</button>
+          <button data-filter="available" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Libres</button>
+          <button data-filter="completed" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Hechas</button>
+        </div>
+      </div>
+
+      <div id="tiles-grid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 gap-2 sm:gap-2.5">
+        <!-- Se renderiza dinámicamente -->
+      </div>
+    </section>
+
+    <!-- Historial de depósitos -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Historial reciente</h3>
+        <button id="btn-clear-history" class="hidden text-xs font-bold text-rose-500 hover:text-rose-600 transition">Borrar historial</button>
+      </div>
+      <div id="history-list" class="space-y-2 text-xs sm:text-sm">
+        <p class="text-slate-400 dark:text-slate-500 text-center py-4">Aún no has registrado depósitos.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>© <span id="footer-year">2026</span> AhorroNivel — Tus ahorros se guardan localmente en este dispositivo.</p>
+      <a href="./tienda.html" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline transition">Ver más herramientas en MiTienda LAB</a>
+    </div>
+  </footer>
+
+  <!-- Barra flotante de selección múltiple -->
+  <div id="selection-bar" class="fixed bottom-4 left-4 right-4 z-40 hidden">
+    <div class="max-w-xl mx-auto bg-slate-900 dark:bg-emerald-950 text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700 dark:border-emerald-700 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p id="selection-count" class="text-[11px] font-semibold text-slate-300 dark:text-emerald-200">0 casillas seleccionadas</p>
+        <p id="selection-total" class="text-base sm:text-lg font-black text-emerald-400 truncate">$0</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-cancel-selection" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition">Cancelar</button>
+        <button id="btn-save-selection" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-md shadow-emerald-500/30">Guardar ahorro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Desbloquear Pro -->
+  <div id="modal-pro" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 mb-1.5">
+            ★ AhorroNivel PRO
+          </span>
+          <h3 class="text-xl font-black text-slate-900 dark:text-white leading-tight">Desbloquea todos los niveles de por vida</h3>
+        </div>
+        <button data-close-modal="modal-pro" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4">
+        Pago único (sin mensualidades). Accede a los retos de <strong>50, 100, 150, 200 y 300 casillas</strong> y futuras mejoras.
+      </p>
+
+      <!-- Estado Pro activo -->
+      <div id="pro-active-box" class="hidden mb-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-center space-y-2">
+        <p class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">¡Ya tienes AhorroNivel Pro activo!</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">Todos los niveles están desbloqueados.</p>
+        <button id="btn-disable-pro-demo" class="mt-2 text-xs font-bold text-slate-500 hover:text-rose-500 underline transition">Volver a modo gratuito (demo)</button>
+      </div>
+
+      <!-- Opciones de pago -->
+      <div id="pro-purchase-options" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 flex flex-col justify-between bg-slate-50 dark:bg-slate-800/50">
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🇨🇴 Colombia</p>
+              <p class="text-xl font-black text-slate-900 dark:text-white mt-0.5">$15.000</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">COP · Bancolombia / Nequi</p>
+            </div>
+            <button id="btn-buy-co" class="mt-3 w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">Pagar por WhatsApp</button>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 flex flex-col justify-between bg-slate-50 dark:bg-slate-800/50">
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🇪🇸 España</p>
+              <p class="text-xl font-black text-slate-900 dark:text-white mt-0.5">10 €</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">EUR · Bizum / Transferencia</p>
+            </div>
+            <button id="btn-buy-es" class="mt-3 w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">Pagar por WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
+          <label for="pro-code-input" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">¿Ya tienes un código de activación?</label>
+          <div class="flex gap-2">
+            <input id="pro-code-input" type="text" placeholder="Ej: AHORROPRO" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <button id="btn-activate-pro" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">Activar</button>
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">Código demo para pruebas: <strong class="text-slate-600 dark:text-slate-300">AHORROPRO</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Configuración y respaldo -->
+  <div id="modal-settings" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Configuración y respaldo</h3>
+        <button data-close-modal="modal-settings" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Selector de moneda con base automática por país -->
+      <div>
+        <label for="setting-currency" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">País y moneda del reto</label>
+        <select id="setting-currency" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="COP">🇨🇴 Colombia — Pesos ($) · base $1.000</option>
+          <option value="EUR">🇪🇸 España / Europa — Euros (€) · base 1 €</option>
+          <option value="USD">🇺🇸 EE. UU. / Intl — Dólares (USD $) · base $1</option>
+          <option value="MXN">🇲🇽 México — Pesos (MX$) · base $10</option>
+          <option value="CLP">🇨🇱 Chile — Pesos (CLP $) · base $500</option>
+          <option value="PEN">🇵🇪 Perú — Soles (S/) · base S/ 1</option>
+        </select>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+          La base se ajusta automáticamente según el país para que cada reto sea realista.
+        </p>
+      </div>
+
+      <button id="btn-save-settings" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+        Guardar configuración
+      </button>
+
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2">
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Copia de seguridad (JSON)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-json" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">Exportar</button>
+          <label class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-center cursor-pointer transition">
+            Importar
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+        <button id="btn-reset-all" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-bold transition mt-2">
+          Reiniciar todo el progreso
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Celebración al completar un nivel -->
+  <div id="modal-celebration" class="modal-backdrop fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl border border-slate-200 dark:border-slate-800 animate-pop">
+      <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mb-3">
+        🎉
+      </div>
+      <h3 id="celebration-title" class="text-xl font-black text-slate-900 dark:text-white">¡Reto completado!</h3>
+      <p id="celebration-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 mb-5"></p>
+      <button id="btn-celebration-action" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
+        Continuar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmación personalizada (sin alert/confirm) -->
+  <div id="modal-confirm" class="modal-backdrop fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900 dark:text-white">¿Confirmar acción?</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 mb-4"></p>
+      <div class="flex justify-end gap-2">
+        <button data-close-modal="modal-confirm" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">Cancelar</button>
+        <button id="btn-confirm-yes" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Instrucciones de instalación PWA -->
+  <div id="modal-install" class="modal-backdrop fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Instalar AhorroNivel</h3>
+        <button data-close-modal="modal-install" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+        <p>Convierte <strong>AhorroNivel</strong> en una app en tu pantalla de inicio:</p>
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3 space-y-1.5">
+          <p class="font-bold text-slate-900 dark:text-white">En iPhone / iPad (Safari):</p>
+          <p>1. Pulsa el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba).</p>
+          <p>2. Selecciona <strong>"Añadir a pantalla de inicio"</strong>.</p>
+        </div>
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3 space-y-1.5">
+          <p class="font-bold text-slate-900 dark:text-white">En Android (Chrome):</p>
+          <p>Pulsa el menú <strong>⋮</strong> y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla principal"</strong>.</p>
+        </div>
+      </div>
+      <button data-close-modal="modal-install" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl"></div>
+
+  <script>
+    /********************************************************************
+     * CONFIGURACIÓN PRINCIPAL Y ESTADO
+     ********************************************************************/
+    const LEVELS = [
+      { id: 1, name: 'Reto Inicial', max: 20,  isFree: true },
+      { id: 2, name: 'Bronce',       max: 50,  isFree: false },
+      { id: 3, name: 'Plata',        max: 100, isFree: false },
+      { id: 4, name: 'Oro',          max: 150, isFree: false },
+      { id: 5, name: 'Diamante',     max: 200, isFree: false },
+      { id: 6, name: 'Leyenda',      max: 300, isFree: false }
+    ];
+
+    const DEMO_PRO_CODE = 'AHORROPRO';
+    // 👇 Reemplaza por TU número real de WhatsApp (código de país + número, sin + ni espacios)
+    // Ejemplo Colombia: '573101234567' | Ejemplo España: '34612345678'
+    const WHATSAPP_NUMBER = '573000000000';
+    const STORAGE_KEY = 'ahorro_nivel_state_v2';
+
+    const CURRENCY_PROFILES = {
+      COP: { symbol: '$',   multiplier: 1000, locale: 'es-CO', example: '40000', label: 'Pesos ($) — base $1.000' },
+      EUR: { symbol: '€',   multiplier: 1,    locale: 'es-ES', example: '40',    label: 'Euros (€) — base 1 €' },
+      USD: { symbol: '$',   multiplier: 1,    locale: 'en-US', example: '40',    label: 'Dólares ($) — base $1' },
+      MXN: { symbol: 'MX$', multiplier: 10,   locale: 'es-MX', example: '400',   label: 'Pesos (MX$) — base $10' },
+      CLP: { symbol: '$',   multiplier: 500,  locale: 'es-CL', example: '20000', label: 'Pesos (CLP) — base $500' },
+      PEN: { symbol: 'S/ ', multiplier: 1,    locale: 'es-PE', example: '40',    label: 'Soles (S/) — base S/ 1' }
+    };
+
+    function createDefaultState() {
+      return {
+        currencyCode: 'COP',
+        multiplier: 1000,
+        currency: '$',
+        currentLevelId: 1,
+        theme: 'light',
+        isPro: false,
+        completed: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let selectedTiles = new Set();
+    let suggestedTiles = new Set();
+    let activeFilter = 'all';
+    let confirmCallback = null;
+    let deferredInstallPrompt = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const inferredCode = parsed.currencyCode || (parsed.currency === '€' ? 'EUR' : 'COP');
+        const profile = CURRENCY_PROFILES[inferredCode] || CURRENCY_PROFILES.COP;
+        return {
+          ...createDefaultState(),
+          ...parsed,
+          currencyCode: inferredCode,
+          currency: profile.symbol,
+          multiplier: profile.multiplier,
+          isPro: Boolean(parsed.isPro),
+          completed: {
+            1: [], 2: [], 3: [], 4: [], 5: [], 6: [],
+            ...(parsed.completed || {})
+          },
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando estado:', e);
+      }
+    }
+
+    /********************************************************************
+     * UTILIDADES DE FORMATO Y CÁLCULO
+     ********************************************************************/
+    function getActiveProfile() {
+      return CURRENCY_PROFILES[state.currencyCode] || CURRENCY_PROFILES.COP;
+    }
+
+    function formatMoney(amount) {
+      const profile = getActiveProfile();
+      const formatted = Number(amount).toLocaleString(profile.locale);
+      if (state.currencyCode === 'EUR') return `${formatted} €`;
+      return `${state.currency}${formatted}`;
+    }
+
+    function getLevelById(id) {
+      return LEVELS.find(l => l.id === id) || LEVELS[0];
+    }
+
+    function getLevelGoal(level) {
+      return ((level.max * (level.max + 1)) / 2) * state.multiplier;
+    }
+
+    function getLevelSaved(levelId) {
+      const done = state.completed[levelId] || [];
+      return done.reduce((sum, n) => sum + n * state.multiplier, 0);
+    }
+
+    function isLevelCompleted(levelId) {
+      const level = getLevelById(levelId);
+      return (state.completed[levelId] || []).length >= level.max;
+    }
+
+    function isLevelUnlocked(levelId) {
+      const level = getLevelById(levelId);
+      if (level.isFree) return true;
+      return Boolean(state.isPro);
+    }
+
+    function getGlobalSaved() {
+      return LEVELS.reduce((acc, lvl) => acc + getLevelSaved(lvl.id), 0);
+    }
+
+    /********************************************************************
+     * UI: MODALES, TOAST, CONFETI Y TEMA
+     ********************************************************************/
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openProModal() {
+      const activeBox = document.getElementById('pro-active-box');
+      const purchaseBox = document.getElementById('pro-purchase-options');
+      if (state.isPro) {
+        activeBox.classList.remove('hidden');
+        purchaseBox.classList.add('hidden');
+      } else {
+        activeBox.classList.add('hidden');
+        purchaseBox.classList.remove('hidden');
+      }
+      openModal('modal-pro');
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      openModal('modal-confirm');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function launchConfetti() {
+      const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${2 + Math.random() * 1.8}s`;
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4200);
+      }
+    }
+
+    /********************************************************************
+     * ASISTENTE INTELIGENTE DE COMBINACIONES
+     ********************************************************************/
+    function findBestCombination(targetUnits, availableTiles) {
+      // 1. Coincidencia exacta de una sola casilla
+      if (availableTiles.includes(targetUnits)) {
+        return { tiles: [targetUnits], exact: true, sum: targetUnits };
+      }
+
+      // 2. Búsqueda greedy + ajuste simple (descendente)
+      const desc = [...availableTiles].sort((a, b) => b - a);
+      const combo = [];
+      let sum = 0;
+
+      for (const n of desc) {
+        if (sum + n <= targetUnits) {
+          combo.push(n);
+          sum += n;
+          if (sum === targetUnits) {
+            return { tiles: combo.sort((a, b) => a - b), exact: true, sum };
+          }
+        }
+      }
+
+      // 3. Fallback: programación dinámica acotada para metas pequeñas/medianas
+      if (targetUnits <= 1000 && availableTiles.length > 0) {
+        const dp = new Map();
+        dp.set(0, []);
+        for (const num of availableTiles) {
+          const entries = Array.from(dp.entries());
+          for (const [s, arr] of entries) {
+            const ns = s + num;
+            if (ns <= targetUnits && !dp.has(ns)) {
+              dp.set(ns, [...arr, num]);
+              if (ns === targetUnits) {
+                return { tiles: dp.get(ns).sort((a, b) => a - b), exact: true, sum: ns };
+              }
+            }
+          }
+        }
+      }
+
+      return { tiles: combo.sort((a, b) => a - b), exact: sum === targetUnits, sum };
+    }
+
+    function showAssistantFeedback(html, type = 'info') {
+      const box = document.getElementById('assistant-feedback');
+      const styles = {
+        success: 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800',
+        warning: 'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800',
+        error: 'bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800',
+        info: 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700'
+      };
+      box.className = `mt-3 p-3 rounded-xl text-xs sm:text-sm font-semibold ${styles[type] || styles.info}`;
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+      document.getElementById('btn-clear-suggestion').classList.remove('hidden');
+    }
+
+    function hideAssistantFeedback() {
+      document.getElementById('assistant-feedback').classList.add('hidden');
+      document.getElementById('btn-clear-suggestion').classList.add('hidden');
+    }
+
+    /********************************************************************
+     * RENDERIZADO PRINCIPAL
+     ********************************************************************/
+    function renderLevels() {
+      const container = document.getElementById('levels-container');
+      container.innerHTML = '';
+
+      LEVELS.forEach(level => {
+        const unlocked = isLevelUnlocked(level.id);
+        const done = isLevelCompleted(level.id);
+        const active = state.currentLevelId === level.id;
+        const pct = Math.round(((state.completed[level.id] || []).length / level.max) * 100);
+        const goal = getLevelGoal(level);
+
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition min-w-[132px] ${
+          active
+            ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
+            : unlocked
+              ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
+              : 'bg-slate-100 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 opacity-85 hover:border-amber-400'
+        }`;
+
+        const badge = done
+          ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900">✓ 100%</span>'
+          : unlocked
+            ? `<span class="text-[10px] font-bold ${active ? 'text-emerald-100' : 'text-emerald-600 dark:text-emerald-400'}">${level.isFree ? 'GRATIS' : `${pct}%`}</span>`
+            : '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">🔒 PRO</span>';
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-extrabold">Nv. ${level.id}</span>
+            ${badge}
+          </div>
+          <p class="text-[11px] font-semibold ${active ? 'text-emerald-50' : 'text-slate-500 dark:text-slate-400'}">1 al ${level.max}</p>
+          <p class="text-xs font-extrabold mt-0.5 ${active ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}">${formatMoney(goal)}</p>
+        `;
+
+        btn.addEventListener('click', () => {
+          if (!unlocked) {
+            openProModal();
+            return;
+          }
+          state.currentLevelId = level.id;
+          selectedTiles.clear();
+          suggestedTiles.clear();
+          hideAssistantFeedback();
+          saveState();
+          renderAll();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStats() {
+      const level = getLevelById(state.currentLevelId);
+      const doneList = state.completed[level.id] || [];
+      const saved = getLevelSaved(level.id);
+      const goal = getLevelGoal(level);
+      const remaining = Math.max(0, goal - saved);
+      const pct = Math.min(100, Math.round((doneList.length / level.max) * 100));
+
+      document.getElementById('total-global-saved').textContent = `Total acumulado: ${formatMoney(getGlobalSaved())}`;
+      document.getElementById('level-title').textContent = `Nivel ${level.id}: ${level.name}`;
+      document.getElementById('level-badge').textContent = `${level.isFree ? 'GRATIS' : 'PRO'} · 1 al ${level.max}`;
+      document.getElementById('level-percent').textContent = `${pct}%`;
+      document.getElementById('level-tiles-count').textContent = `${doneList.length} de ${level.max} casillas`;
+      document.getElementById('level-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('stat-saved').textContent = formatMoney(saved);
+      document.getElementById('stat-remaining').textContent = formatMoney(remaining);
+      document.getElementById('stat-goal').textContent = formatMoney(goal);
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('tiles-grid');
+      grid.innerHTML = '';
+
+      const level = getLevelById(state.currentLevelId);
+      const completedSet = new Set(state.completed[level.id] || []);
+
+      grid.className = level.max === 20
+        ? 'grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-2.5'
+        : 'grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2';
+
+      for (let i = 1; i <= level.max; i++) {
+        const isDone = completedSet.has(i);
+        const isSelected = selectedTiles.has(i);
+        const isSuggested = suggestedTiles.has(i);
+
+        if (activeFilter === 'available' && isDone) continue;
+        if (activeFilter === 'completed' && !isDone) continue;
+
+        const btn = document.createElement('button');
+        const value = i * state.multiplier;
+
+        let classes = 'relative rounded-xl p-2 sm:p-2.5 border text-center transition flex flex-col items-center justify-center min-h-[58px] select-none ';
+        if (isDone) {
+          classes += 'bg-emerald-500 text-white border-emerald-600 shadow-sm opacity-90 hover:opacity-100';
+        } else if (isSelected) {
+          classes += 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-200 border-2 border-emerald-500 scale-[1.03] shadow-md';
+        } else if (isSuggested) {
+          classes += 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-2 border-amber-400 tile-suggested';
+        } else {
+          classes += 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-slate-800';
+        }
+
+        btn.className = classes;
+        btn.innerHTML = `
+          <span class="text-[10px] font-bold ${isDone ? 'text-emerald-100' : 'text-slate-400 dark:text-slate-500'}">#${i}</span>
+          <span class="text-xs sm:text-[13px] font-extrabold leading-tight mt-0.5">${formatMoney(value)}</span>
+          ${isDone ? '<span class="absolute top-1 right-1 text-[10px]">✓</span>' : ''}
+        `;
+
+        btn.addEventListener('click', () => handleTileClick(i, isDone));
+        grid.appendChild(btn);
+      }
+
+      if (grid.children.length === 0) {
+        grid.className = 'grid grid-cols-1';
+        grid.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No hay casillas en este filtro.</div>`;
+      }
+    }
+
+    function renderSelectionBar() {
+      const bar = document.getElementById('selection-bar');
+      if (selectedTiles.size === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      const total = Array.from(selectedTiles).reduce((s, n) => s + n * state.multiplier, 0);
+      document.getElementById('selection-count').textContent = `${selectedTiles.size} ${selectedTiles.size === 1 ? 'casilla seleccionada' : 'casillas seleccionadas'}`;
+      document.getElementById('selection-total').textContent = formatMoney(total);
+      bar.classList.remove('hidden');
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const clearBtn = document.getElementById('btn-clear-history');
+
+      if (!state.history.length) {
+        list.innerHTML = '<p class="text-slate-400 dark:text-slate-500 text-center py-4">Aún no has registrado depósitos.</p>';
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      list.innerHTML = state.history.slice(0, 12).map(item => {
+        const level = getLevelById(item.levelId);
+        const dateStr = new Date(item.date).toLocaleDateString(getActiveProfile().locale, {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        const total = item.tiles.reduce((s, n) => s + n * state.multiplier, 0);
+        return `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 dark:text-slate-100 truncate">Nivel ${level.id} (${level.name}) · #${item.tiles.join(', #')}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${dateStr}</p>
+            </div>
+            <span class="font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">+${formatMoney(total)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      applyTheme();
+      const profile = getActiveProfile();
+      document.getElementById('assistant-currency-symbol').textContent = state.currency.trim();
+      document.getElementById('assistant-amount').placeholder = `Ej: ${profile.example}`;
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      const proBtnLabel = document.getElementById('btn-open-pro-label');
+      if (proBtnLabel) {
+        proBtnLabel.textContent = state.isPro ? 'Pro Activo' : 'Hazte Pro';
+      }
+      renderLevels();
+      renderStats();
+      renderGrid();
+      renderSelectionBar();
+      renderHistory();
+    }
+
+    /********************************************************************
+     * INTERACCIÓN CON CASILLAS Y GUARDADO
+     ********************************************************************/
+    function handleTileClick(tileNum, isDone) {
+      if (isDone) {
+        openConfirm(
+          `Desmarcar casilla #${tileNum}`,
+          `¿Seguro que quieres volver a dejar libre la casilla de ${formatMoney(tileNum * state.multiplier)}?`,
+          () => {
+            const arr = state.completed[state.currentLevelId] || [];
+            state.completed[state.currentLevelId] = arr.filter(n => n !== tileNum);
+            saveState();
+            renderAll();
+            showToast(`Casilla #${tileNum} liberada`);
+          }
+        );
+        return;
+      }
+
+      if (selectedTiles.has(tileNum)) {
+        selectedTiles.delete(tileNum);
+      } else {
+        selectedTiles.add(tileNum);
+      }
+      renderGrid();
+      renderSelectionBar();
+    }
+
+    function saveSelectedTiles() {
+      if (selectedTiles.size === 0) return;
+      const levelId = state.currentLevelId;
+      const level = getLevelById(levelId);
+      const chosen = Array.from(selectedTiles).sort((a, b) => a - b);
+
+      const currentDone = new Set(state.completed[levelId] || []);
+      chosen.forEach(n => currentDone.add(n));
+      state.completed[levelId] = Array.from(currentDone).sort((a, b) => a - b);
+
+      state.history.unshift({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        levelId,
+        tiles: chosen,
+        total: chosen.reduce((s, n) => s + n * state.multiplier, 0)
+      });
+
+      selectedTiles.clear();
+      suggestedTiles.clear();
+      hideAssistantFeedback();
+      saveState();
+      renderAll();
+
+      const totalSavedNow = chosen.reduce((s, n) => s + n * state.multiplier, 0);
+      showToast(`¡Ahorro guardado: ${formatMoney(totalSavedNow)}!`);
+
+      // Comprobar si completó el nivel
+      if (state.completed[levelId].length >= level.max) {
+        launchConfetti();
+        const titleEl = document.getElementById('celebration-title');
+        const msgEl = document.getElementById('celebration-message');
+        const actionBtn = document.getElementById('btn-celebration-action');
+
+        if (level.isFree && !state.isPro) {
+          titleEl.textContent = '¡Completaste tu reto gratuito!';
+          msgEl.textContent = `Ahorraste ${formatMoney(getLevelGoal(level))}. Desbloquea los niveles 50, 100, 150, 200 y 300 de por vida.`;
+          actionBtn.textContent = 'Ver AhorroNivel Pro';
+          actionBtn.onclick = () => {
+            closeModal('modal-celebration');
+            openProModal();
+          };
+        } else {
+          titleEl.textContent = `¡Nivel ${level.id} completado!`;
+          msgEl.textContent = `¡Increíble disciplina! Lograste ahorrar ${formatMoney(getLevelGoal(level))} en este reto.`;
+          actionBtn.textContent = 'Seguir ahorrando';
+          actionBtn.onclick = () => closeModal('modal-celebration');
+        }
+        openModal('modal-celebration');
+      }
+    }
+
+    function runAssistantSearch() {
+      const rawAmount = Number(document.getElementById('assistant-amount').value);
+      if (!rawAmount || rawAmount <= 0) {
+        showAssistantFeedback('Escribe un monto válido mayor a 0.', 'error');
+        return;
+      }
+
+      const level = getLevelById(state.currentLevelId);
+      const doneSet = new Set(state.completed[level.id] || []);
+      const available = [];
+      for (let i = 1; i <= level.max; i++) {
+        if (!doneSet.has(i)) available.push(i);
+      }
+
+      if (available.length === 0) {
+        showAssistantFeedback('¡Ya completaste todas las casillas de este nivel!', 'success');
+        return;
+      }
+
+      const targetUnits = Math.floor(rawAmount / state.multiplier);
+      if (targetUnits < 1) {
+        showAssistantFeedback(`El monto mínimo para una casilla en este país es ${formatMoney(state.multiplier)}.`, 'warning');
+        return;
+      }
+
+      const result = findBestCombination(targetUnits, available);
+      suggestedTiles = new Set(result.tiles);
+      selectedTiles = new Set(result.tiles);
+
+      if (result.tiles.length === 0) {
+        showAssistantFeedback('No hay casillas libres suficientemente pequeñas para ese monto.', 'warning');
+      } else if (result.exact) {
+        showAssistantFeedback(
+          `¡Combinación exacta! Seleccioné ${result.tiles.length === 1 ? 'la casilla' : 'las casillas'} <strong>#${result.tiles.join(', #')}</strong> (${formatMoney(result.sum * state.multiplier)}).`,
+          'success'
+        );
+      } else {
+        showAssistantFeedback(
+          `Combinación más cercana: <strong>#${result.tiles.join(', #')}</strong> = ${formatMoney(result.sum * state.multiplier)} (sobran ${formatMoney((targetUnits - result.sum) * state.multiplier)}).`,
+          'warning'
+        );
+      }
+
+      renderGrid();
+      renderSelectionBar();
+    }
+
+    function activateProCode() {
+      const code = document.getElementById('pro-code-input').value.trim().toUpperCase();
+      if (code === DEMO_PRO_CODE) {
+        state.isPro = true;
+        saveState();
+        document.getElementById('pro-code-input').value = '';
+        closeModal('modal-pro');
+        launchConfetti();
+        renderAll();
+        showToast('¡AhorroNivel Pro desbloqueado!');
+      } else {
+        showToast('Código incorrecto. Prueba con AHORROPRO');
+      }
+    }
+
+    /********************************************************************
+     * EVENTOS
+     ********************************************************************/
+    function bindEvents() {
+      // Tema claro/oscuro
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Modales principales
+      document.getElementById('btn-open-pro').addEventListener('click', openProModal);
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        document.getElementById('setting-currency').value = state.currencyCode || 'COP';
+        openModal('modal-settings');
+      });
+
+      // Botón instalar PWA
+      document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('¡Gracias por instalar AhorroNivel!');
+            document.getElementById('btn-install-pwa').classList.add('hidden');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          openModal('modal-install');
+        }
+      });
+
+      // Cerrar modales con botón X
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      // Cerrar modales al hacer clic fuera de la tarjeta
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      // Cerrar modales con tecla Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop').forEach(m => {
+            if (!m.classList.contains('hidden')) closeModal(m.id);
+          });
+        }
+      });
+
+      // Confirmación personalizada
+      document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+        closeModal('modal-confirm');
+        if (typeof confirmCallback === 'function') {
+          confirmCallback();
+          confirmCallback = null;
+        }
+      });
+
+      // Comprar por WhatsApp
+      document.getElementById('btn-buy-co').addEventListener('click', () => {
+        const text = encodeURIComponent('Hola, quiero activar AhorroNivel Pro en Colombia ($15.000 COP). ¿Me envías los datos de Bancolombia/Nequi?');
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener');
+      });
+
+      document.getElementById('btn-buy-es').addEventListener('click', () => {
+        const text = encodeURIComponent('Hola, quiero activar AhorroNivel Pro en España (10 €). ¿Me envías los datos de Bizum/Transferencia?');
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener');
+      });
+
+      // Activar código Pro (clic o Enter)
+      document.getElementById('btn-activate-pro').addEventListener('click', activateProCode);
+      document.getElementById('pro-code-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') activateProCode();
+      });
+
+      document.getElementById('btn-disable-pro-demo').addEventListener('click', () => {
+        state.isPro = false;
+        if (!getLevelById(state.currentLevelId).isFree) {
+          state.currentLevelId = 1;
+        }
+        selectedTiles.clear();
+        suggestedTiles.clear();
+        saveState();
+        closeModal('modal-pro');
+        renderAll();
+        showToast('Volviste al modo gratuito (demo)');
+      });
+
+      // Asistente de combinaciones (clic o Enter)
+      document.getElementById('btn-find-combo').addEventListener('click', runAssistantSearch);
+      document.getElementById('assistant-amount').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runAssistantSearch();
+      });
+
+      document.getElementById('btn-clear-suggestion').addEventListener('click', () => {
+        suggestedTiles.clear();
+        selectedTiles.clear();
+        document.getElementById('assistant-amount').value = '';
+        hideAssistantFeedback();
+        renderGrid();
+        renderSelectionBar();
+      });
+
+      // Filtros de casillas
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+          });
+          btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+          renderGrid();
+        });
+      });
+
+      // Barra flotante de selección
+      document.getElementById('btn-cancel-selection').addEventListener('click', () => {
+        selectedTiles.clear();
+        suggestedTiles.clear();
+        renderGrid();
+        renderSelectionBar();
+      });
+
+      document.getElementById('btn-save-selection').addEventListener('click', saveSelectedTiles);
+
+      // Borrar historial
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        openConfirm('Borrar historial', '¿Seguro que quieres borrar el registro de fechas? Tus casillas guardadas NO se borrarán.', () => {
+          state.history = [];
+          saveState();
+          renderHistory();
+          showToast('Historial borrado');
+        });
+      });
+
+      // Guardar configuración
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        const code = document.getElementById('setting-currency').value;
+        const profile = CURRENCY_PROFILES[code] || CURRENCY_PROFILES.COP;
+        state.currencyCode = code;
+        state.currency = profile.symbol;
+        state.multiplier = profile.multiplier;
+        selectedTiles.clear();
+        suggestedTiles.clear();
+        hideAssistantFeedback();
+        saveState();
+        closeModal('modal-settings');
+        renderAll();
+        showToast(`Moneda cambiada a ${profile.label}`);
+      });
+
+      // Exportar JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ahorronivel-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Respaldo exportado');
+        } catch (e) {
+          showToast('No se pudo exportar el respaldo');
+        }
+      });
+
+      // Importar JSON
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            const code = imported.currencyCode || 'COP';
+            const profile = CURRENCY_PROFILES[code] || CURRENCY_PROFILES.COP;
+            state = {
+              ...createDefaultState(),
+              ...imported,
+              currencyCode: code,
+              currency: profile.symbol,
+              multiplier: profile.multiplier
+            };
+            saveState();
+            closeModal('modal-settings');
+            renderAll();
+            showToast('Respaldo importado con éxito');
+          } catch (err) {
+            showToast('Archivo JSON inválido');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reiniciar progreso
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openConfirm('Reiniciar todo', 'Esto borrará todas tus casillas completadas e historial. ¿Deseas continuar?', () => {
+          const keepTheme = state.theme;
+          const keepPro = state.isPro;
+          const keepCode = state.currencyCode;
+          const profile = CURRENCY_PROFILES[keepCode] || CURRENCY_PROFILES.COP;
+          state = {
+            ...createDefaultState(),
+            theme: keepTheme,
+            isPro: keepPro,
+            currencyCode: keepCode,
+            currency: profile.symbol,
+            multiplier: profile.multiplier
+          };
+          selectedTiles.clear();
+          suggestedTiles.clear();
+          hideAssistantFeedback();
+          saveState();
+          closeModal('modal-settings');
+          renderAll();
+          showToast('Progreso reiniciado');
+        });
+      });
+    }
+
+    /********************************************************************
+     * CONFIGURACIÓN PWA (Manifest dinámico + Service Worker seguro)
+     ********************************************************************/
+    function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#10b981"/><circle cx="256" cy="256" r="144" fill="none" stroke="#ffffff" stroke-width="28"/><text x="256" y="295" font-family="Arial,sans-serif" font-size="168" font-weight="bold" text-anchor="middle" fill="#ffffff">$</text></svg>`;
+      const iconDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+
+      const appleIcon = document.getElementById('pwa-apple-icon');
+      if (appleIcon) appleIcon.href = iconDataUri;
+
+      try {
+        const manifest = {
+          name: 'AhorroNivel — Reto de Ahorro',
+          short_name: 'AhorroNivel',
+          description: 'App de retos progresivos de ahorro desbloqueables del 1 al 300.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#10b981',
+          orientation: 'portrait-primary',
+          icons: [
+            { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {
+        console.warn('No se pudo inicializar el manifest PWA:', e);
+      }
+
+      const installBtn = document.getElementById('btn-install-pwa');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (!isStandalone && installBtn) {
+        installBtn.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        try {
+          const swCode = `
+            const CACHE = 'ahorronivel-v1';
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'text/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (e) {
+          // Ignorar en entornos de vista previa que bloquean Service Workers por Blob
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      setupPWA();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
