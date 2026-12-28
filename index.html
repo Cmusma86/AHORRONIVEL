@@ -657,7 +657,8 @@
     function isLevelUnlocked(levelId) {
       const level = getLevelById(levelId);
       if (level.isFree) return true;
-      return Boolean(state.isPro);
+      if (!state.isPro) return false;
+      return isLevelCompleted(levelId - 1);
     }
 
     function getGlobalSaved() {
@@ -1042,7 +1043,9 @@
           ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900">✓ 100%</span>'
           : unlocked
             ? `<span class="text-[10px] font-bold ${active ? 'text-emerald-100' : 'text-emerald-600 dark:text-emerald-400'}">${level.isFree ? 'GRATIS' : `${pct}%`}</span>`
-            : '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">🔒 PRO</span>';
+            : !state.isPro
+              ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">🔒 PRO</span>'
+              : `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300">🔒 Nv. ${level.id - 1}</span>`;
 
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-2 mb-1">
@@ -1055,7 +1058,11 @@
 
         btn.addEventListener('click', () => {
           if (!unlocked) {
-            openProModal();
+            if (!state.isPro) {
+              openProModal();
+            } else {
+              showToast(`Completa el Nivel ${level.id - 1} al 100% para desbloquear este reto`);
+            }
             return;
           }
           state.currentLevelId = level.id;
@@ -1295,17 +1302,27 @@
 
         if (level.isFree && !state.isPro) {
           titleEl.textContent = '¡Completaste tu reto gratuito!';
-          msgEl.textContent = `Ahorraste ${formatMoney(getLevelGoal(level))}. Desbloquea los niveles 50, 100, 150, 200 y 300 de por vida.`;
+          msgEl.textContent = `Ahorraste ${formatMoney(getLevelGoal(level))}. Activa Pro (pago único) para desbloquear los niveles 50, 100, 150, 200 y 300.`;
           actionBtn.textContent = 'Ver AhorroNivel Pro';
           actionBtn.onclick = () => {
             closeModal('modal-celebration');
             openProModal();
           };
         } else {
+          const nextLevel = LEVELS.find(l => l.id === level.id + 1);
           titleEl.textContent = `¡Nivel ${level.id} completado!`;
-          msgEl.textContent = `¡Increíble disciplina! Lograste ahorrar ${formatMoney(getLevelGoal(level))} en este reto.`;
-          actionBtn.textContent = 'Seguir ahorrando';
-          actionBtn.onclick = () => closeModal('modal-celebration');
+          msgEl.textContent = nextLevel
+            ? `¡Increíble disciplina! Ahorraste ${formatMoney(getLevelGoal(level))} y desbloqueaste el Nivel ${nextLevel.id}: ${nextLevel.name}.`
+            : `¡Increíble disciplina! Lograste ahorrar ${formatMoney(getLevelGoal(level))} y completaste el reto máximo.`;
+          actionBtn.textContent = nextLevel ? `Ir al Nivel ${nextLevel.id}` : 'Seguir ahorrando';
+          actionBtn.onclick = () => {
+            closeModal('modal-celebration');
+            if (nextLevel) {
+              state.currentLevelId = nextLevel.id;
+              saveState();
+              renderAll();
+            }
+          };
         }
         shareBtn.onclick = () => {
           closeModal('modal-celebration');
