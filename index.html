@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es" class="light">
 <head>
@@ -150,9 +151,17 @@
           </div>
           <p id="level-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Selecciona una o varias casillas para registrar tu ahorro.</p>
         </div>
-        <div class="text-left sm:text-right">
-          <div id="level-percent" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 leading-none">0%</div>
-          <div id="level-tiles-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0 de 20 casillas</div>
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <button id="btn-open-share" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/60 text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 text-xs font-bold transition flex items-center gap-1.5" title="Compartir mi progreso en redes">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Compartir</span>
+          </button>
+          <div class="text-right">
+            <div id="level-percent" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 leading-none">0%</div>
+            <div id="level-tiles-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0 de 20 casillas</div>
+          </div>
         </div>
       </div>
 
@@ -250,6 +259,55 @@
       <div class="flex items-center gap-2 shrink-0">
         <button id="btn-cancel-selection" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition">Cancelar</button>
         <button id="btn-save-selection" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-md shadow-emerald-500/30">Guardar ahorro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Compartir logro (Generador de tarjetas para Instagram/Facebook/WhatsApp) -->
+  <div id="modal-share" class="modal-backdrop fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto animate-pop">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h3 id="share-modal-title" class="text-lg font-black text-slate-900 dark:text-white leading-tight">Compartir mi logro</h3>
+          <p id="share-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Elige una tarjeta lista para Historias de Instagram, Facebook o WhatsApp.</p>
+        </div>
+        <button data-close-modal="modal-share" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Selector de hito / tarjeta -->
+      <div class="grid grid-cols-5 gap-1.5 mb-3">
+        <button type="button" data-milestone="start" class="milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition">Inicio</button>
+        <button type="button" data-milestone="25" class="milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition">25%</button>
+        <button type="button" data-milestone="50" class="milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition">50%</button>
+        <button type="button" data-milestone="75" class="milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition">75%</button>
+        <button type="button" data-milestone="100" class="milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition">100%</button>
+      </div>
+
+      <!-- Vista previa de la tarjeta vertical (Canvas) -->
+      <div class="flex justify-center bg-slate-100 dark:bg-slate-800/70 rounded-2xl p-3 mb-4 border border-slate-200 dark:border-slate-700">
+        <canvas id="share-canvas" width="1080" height="1920" class="w-auto max-h-[340px] rounded-xl shadow-xl"></canvas>
+      </div>
+
+      <!-- Acciones para compartir -->
+      <div class="space-y-2">
+        <button id="btn-share-native" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          Compartir imagen (IG / FB / WhatsApp)
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-download-share" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+            Descargar PNG
+          </button>
+          <button id="btn-share-whatsapp-text" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+            Enviar por texto
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -372,9 +430,14 @@
       </div>
       <h3 id="celebration-title" class="text-xl font-black text-slate-900 dark:text-white">¡Reto completado!</h3>
       <p id="celebration-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 mb-5"></p>
-      <button id="btn-celebration-action" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
-        Continuar
-      </button>
+      <div class="space-y-2">
+        <button id="btn-celebration-share" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition">
+          Compartir mi logro (Imagen)
+        </button>
+        <button id="btn-celebration-action" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
+          Continuar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -420,7 +483,7 @@
   </div>
 
   <!-- Toast de notificación -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl"></div>
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[85] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl"></div>
 
   <script>
     /********************************************************************
@@ -450,6 +513,54 @@
       PEN: { symbol: 'S/ ', multiplier: 1,    locale: 'es-PE', example: '40',    label: 'Soles (S/) — base S/ 1' }
     };
 
+    const MILESTONE_CONFIG = {
+      start: {
+        badge: 'NUEVO RETO',
+        emoji: '🚀',
+        headline: '¡Hoy empecé\nmi ahorro!',
+        subline: 'El primer paso es el más importante.',
+        grad: ['#064e3b', '#059669', '#10b981'],
+        accent: '#6ee7b7',
+        displayPct: 'INICIO'
+      },
+      '25': {
+        badge: 'HITO DESBLOQUEADO · 25%',
+        emoji: '🔥',
+        headline: '¡Ya voy por\nel 25%!',
+        subline: 'Un cuarto del camino completado.',
+        grad: ['#1e3a8a', '#2563eb', '#0d9488'],
+        accent: '#93c5fd',
+        displayPct: '25%'
+      },
+      '50': {
+        badge: 'MITAD DEL RETO · 50%',
+        emoji: '⚡',
+        headline: '¡Llegué a la\nmitad!',
+        subline: 'La constancia ya se nota en mi meta.',
+        grad: ['#4c1d95', '#7c3aed', '#0d9488'],
+        accent: '#c4b5fd',
+        displayPct: '50%'
+      },
+      '75': {
+        badge: 'RECTA FINAL · 75%',
+        emoji: '💎',
+        headline: '¡Solo falta\nel 25%!',
+        subline: 'Cada vez más cerca de completar el nivel.',
+        grad: ['#78350f', '#d97706', '#059669'],
+        accent: '#fcd34d',
+        displayPct: '75%'
+      },
+      '100': {
+        badge: '¡NIVEL COMPLETADO! · 100%',
+        emoji: '🏆',
+        headline: '¡Reto 100%\ncompletado!',
+        subline: 'Siguiente nivel desbloqueado.',
+        grad: ['#064e3b', '#047857', '#d97706'],
+        accent: '#fde68a',
+        displayPct: '100%'
+      }
+    };
+
     function createDefaultState() {
       return {
         currencyCode: 'COP',
@@ -459,6 +570,7 @@
         theme: 'light',
         isPro: false,
         completed: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+        milestones: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
         history: []
       };
     }
@@ -467,6 +579,7 @@
     let selectedTiles = new Set();
     let suggestedTiles = new Set();
     let activeFilter = 'all';
+    let activeShareMilestone = 'start';
     let confirmCallback = null;
     let deferredInstallPrompt = null;
     let toastTimer = null;
@@ -488,6 +601,10 @@
           completed: {
             1: [], 2: [], 3: [], 4: [], 5: [], 6: [],
             ...(parsed.completed || {})
+          },
+          milestones: {
+            1: [], 2: [], 3: [], 4: [], 5: [], 6: [],
+            ...(parsed.milestones || {})
           },
           history: Array.isArray(parsed.history) ? parsed.history : []
         };
@@ -614,15 +731,237 @@
     }
 
     /********************************************************************
+     * GENERADOR DE TARJETAS COMPARTIBLES (CANVAS 9:16 PARA HISTORIAS)
+     ********************************************************************/
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function getDefaultMilestoneForLevel(levelId) {
+      const level = getLevelById(levelId);
+      const count = (state.completed[levelId] || []).length;
+      const pct = Math.round((count / level.max) * 100);
+      if (pct >= 100) return '100';
+      if (pct >= 75) return '75';
+      if (pct >= 50) return '50';
+      if (pct >= 25) return '25';
+      return 'start';
+    }
+
+    function renderShareCard(milestoneKey) {
+      activeShareMilestone = milestoneKey;
+      const cfg = MILESTONE_CONFIG[milestoneKey] || MILESTONE_CONFIG.start;
+      const level = getLevelById(state.currentLevelId);
+      const goal = getLevelGoal(level);
+      const realSaved = getLevelSaved(level.id);
+      const doneCount = (state.completed[level.id] || []).length;
+      const realPct = Math.min(100, Math.round((doneCount / level.max) * 100));
+
+      // Para el texto de la tarjeta usamos el hito seleccionado y la meta real
+      let barPct = 8;
+      let amountLabel = formatMoney(realSaved);
+      if (milestoneKey === 'start') {
+        barPct = Math.max(8, realPct);
+        amountLabel = realSaved > 0 ? formatMoney(realSaved) : formatMoney(goal);
+      } else {
+        const targetPct = Number(milestoneKey);
+        barPct = targetPct;
+        const milestoneAmount = realPct >= targetPct ? realSaved : Math.round((goal * targetPct) / 100);
+        amountLabel = formatMoney(milestoneAmount);
+      }
+
+      // Resaltar botón activo
+      document.querySelectorAll('.milestone-btn').forEach(btn => {
+        const isAct = btn.dataset.milestone === milestoneKey;
+        btn.className = isAct
+          ? 'milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'milestone-btn py-1.5 rounded-lg text-[11px] font-extrabold border transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400';
+      });
+
+      const canvas = document.getElementById('share-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Fondo degradado vertical
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, cfg.grad[0]);
+      bg.addColorStop(0.55, cfg.grad[1]);
+      bg.addColorStop(1, cfg.grad[2]);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Círculos decorativos suaves
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath(); ctx.arc(W * 0.88, H * 0.14, 290, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W * 0.12, H * 0.82, 340, 0, Math.PI * 2); ctx.fill();
+
+      // Etiqueta superior
+      ctx.font = '800 34px Inter, system-ui, sans-serif';
+      const badgeW = ctx.measureText(cfg.badge).width + 90;
+      const badgeX = (W - badgeW) / 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      drawRoundRect(ctx, badgeX, 170, badgeW, 78, 39);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cfg.badge, W / 2, 209);
+
+      // Emoji central
+      ctx.font = '180px Arial, sans-serif';
+      ctx.fillText(cfg.emoji, W / 2, 430);
+
+      // Título principal en dos líneas
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 104px Inter, system-ui, sans-serif';
+      const lines = cfg.headline.split('\n');
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, W / 2, 620 + idx * 118);
+      });
+
+      // Subtítulo
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = '600 42px Inter, system-ui, sans-serif';
+      let subtitleText = cfg.subline;
+      if (milestoneKey === '100') {
+        const nextLevel = LEVELS.find(l => l.id === level.id + 1);
+        subtitleText = nextLevel
+          ? `Desbloqueé Nivel ${nextLevel.id}: ${nextLevel.name}`
+          : '¡Completé el reto máximo!';
+      }
+      ctx.fillText(subtitleText, W / 2, 855);
+
+      // Tarjeta blanca de resumen
+      const cardX = 90, cardY = 960, cardW = W - 180, cardH = 560;
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 48);
+      ctx.fill();
+
+      // Nivel
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 36px Inter, system-ui, sans-serif';
+      ctx.fillText(`NIVEL ${level.id}: ${level.name.toUpperCase()} (1 AL ${level.max})`, W / 2, cardY + 86);
+
+      // Monto
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 106px Inter, system-ui, sans-serif';
+      ctx.fillText(amountLabel, W / 2, cardY + 210);
+
+      // Meta total
+      ctx.fillStyle = '#059669';
+      ctx.font = '700 36px Inter, system-ui, sans-serif';
+      ctx.fillText(
+        milestoneKey === 'start' && realSaved === 0
+          ? 'Meta de este nivel'
+          : `Meta del nivel: ${formatMoney(goal)}`,
+        W / 2,
+        cardY + 286
+      );
+
+      // Barra de progreso
+      const pbX = cardX + 70, pbY = cardY + 360, pbW = cardW - 140, pbH = 44;
+      ctx.fillStyle = '#e2e8f0';
+      drawRoundRect(ctx, pbX, pbY, pbW, pbH, 22);
+      ctx.fill();
+
+      const fillW = Math.max(pbH, (pbW * Math.min(100, barPct)) / 100);
+      ctx.fillStyle = cfg.grad[1];
+      drawRoundRect(ctx, pbX, pbY, fillW, pbH, 22);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 42px Inter, system-ui, sans-serif';
+      ctx.fillText(cfg.displayPct, W / 2, cardY + 472);
+
+      // Sello de marca inferior
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '800 50px Inter, system-ui, sans-serif';
+      ctx.fillText('AhorroNivel', W / 2, 1690);
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.font = '500 34px Inter, system-ui, sans-serif';
+      ctx.fillText('Tu reto progresivo de ahorro', W / 2, 1752);
+    }
+
+    function openShareModal(milestoneKey, autoTitle = 'Compartir mi logro') {
+      const key = milestoneKey || getDefaultMilestoneForLevel(state.currentLevelId);
+      document.getElementById('share-modal-title').textContent = autoTitle;
+      renderShareCard(key);
+      openModal('modal-share');
+    }
+
+    function getShareMessageText() {
+      const level = getLevelById(state.currentLevelId);
+      const goal = formatMoney(getLevelGoal(level));
+      const saved = formatMoney(getLevelSaved(level.id));
+      const nextLevel = LEVELS.find(l => l.id === level.id + 1);
+
+      if (activeShareMilestone === 'start') {
+        return `¡Hoy empecé mi ahorro en AhorroNivel! Voy por el Nivel ${level.id} (${level.name}) con una meta de ${goal}. ¿Te animas al reto?`;
+      }
+      if (activeShareMilestone === '100') {
+        const extra = nextLevel ? ` ¡Desbloqueé el Nivel ${nextLevel.id}: ${nextLevel.name}!` : '';
+        return `¡Completé el 100% del Nivel ${level.id} (${level.name}) en AhorroNivel y ahorré ${goal}!${extra}`;
+      }
+      return `¡Ya voy al ${activeShareMilestone}% en el Nivel ${level.id} (${level.name}) de AhorroNivel! Llevo ${saved} ahorrados hacia mi meta de ${goal}.`;
+    }
+
+    function downloadSharePng() {
+      try {
+        const canvas = document.getElementById('share-canvas');
+        const link = document.createElement('a');
+        link.download = `ahorronivel-nivel${state.currentLevelId}-${activeShareMilestone}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Imagen descargada. ¡Lista para Instagram o Facebook!');
+      } catch (e) {
+        showToast('No se pudo descargar la imagen');
+      }
+    }
+
+    async function shareCardNative() {
+      const canvas = document.getElementById('share-canvas');
+      const text = getShareMessageText();
+      try {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (blob && navigator.canShare) {
+          const file = new File([blob], `ahorronivel-${activeShareMilestone}.png`, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Mi logro en AhorroNivel',
+              text,
+              files: [file]
+            });
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      // Fallback para ordenadores / navegadores sin Web Share de archivos
+      downloadSharePng();
+    }
+
+    /********************************************************************
      * ASISTENTE INTELIGENTE DE COMBINACIONES
      ********************************************************************/
     function findBestCombination(targetUnits, availableTiles) {
-      // 1. Coincidencia exacta de una sola casilla
       if (availableTiles.includes(targetUnits)) {
         return { tiles: [targetUnits], exact: true, sum: targetUnits };
       }
 
-      // 2. Búsqueda greedy + ajuste simple (descendente)
       const desc = [...availableTiles].sort((a, b) => b - a);
       const combo = [];
       let sum = 0;
@@ -637,7 +976,6 @@
         }
       }
 
-      // 3. Fallback: programación dinámica acotada para metas pequeñas/medianas
       if (targetUnits <= 1000 && availableTiles.length > 0) {
         const dp = new Map();
         dp.set(0, []);
@@ -895,6 +1233,8 @@
       if (selectedTiles.size === 0) return;
       const levelId = state.currentLevelId;
       const level = getLevelById(levelId);
+      const prevCount = (state.completed[levelId] || []).length;
+      const prevPct = Math.round((prevCount / level.max) * 100);
       const chosen = Array.from(selectedTiles).sort((a, b) => a - b);
 
       const currentDone = new Set(state.completed[levelId] || []);
@@ -912,18 +1252,46 @@
       selectedTiles.clear();
       suggestedTiles.clear();
       hideAssistantFeedback();
+
+      const newCount = state.completed[levelId].length;
+      const newPct = Math.round((newCount / level.max) * 100);
+
+      // Registrar hitos alcanzados en este nivel
+      if (!state.milestones) state.milestones = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+      const shown = new Set(state.milestones[levelId] || []);
+      let triggeredMilestone = null;
+
+      if (newPct >= 100) {
+        shown.add('100');
+        triggeredMilestone = '100';
+      } else if (newPct >= 75 && prevPct < 75 && !shown.has('75')) {
+        shown.add('75');
+        triggeredMilestone = '75';
+      } else if (newPct >= 50 && prevPct < 50 && !shown.has('50')) {
+        shown.add('50');
+        triggeredMilestone = '50';
+      } else if (newPct >= 25 && prevPct < 25 && !shown.has('25')) {
+        shown.add('25');
+        triggeredMilestone = '25';
+      } else if (prevCount === 0 && newCount > 0 && !shown.has('start')) {
+        shown.add('start');
+        triggeredMilestone = 'start';
+      }
+      state.milestones[levelId] = Array.from(shown);
+
       saveState();
       renderAll();
 
       const totalSavedNow = chosen.reduce((s, n) => s + n * state.multiplier, 0);
       showToast(`¡Ahorro guardado: ${formatMoney(totalSavedNow)}!`);
 
-      // Comprobar si completó el nivel
-      if (state.completed[levelId].length >= level.max) {
+      // Comprobar si completó el nivel (100%)
+      if (newCount >= level.max) {
         launchConfetti();
         const titleEl = document.getElementById('celebration-title');
         const msgEl = document.getElementById('celebration-message');
         const actionBtn = document.getElementById('btn-celebration-action');
+        const shareBtn = document.getElementById('btn-celebration-share');
 
         if (level.isFree && !state.isPro) {
           titleEl.textContent = '¡Completaste tu reto gratuito!';
@@ -939,7 +1307,24 @@
           actionBtn.textContent = 'Seguir ahorrando';
           actionBtn.onclick = () => closeModal('modal-celebration');
         }
+        shareBtn.onclick = () => {
+          closeModal('modal-celebration');
+          openShareModal('100', '¡Comparte tu gran logro!');
+        };
         openModal('modal-celebration');
+        return;
+      }
+
+      // Celebración automática de hitos (Inicio, 25%, 50%, 75%)
+      if (triggeredMilestone) {
+        launchConfetti();
+        const titles = {
+          start: '¡Hoy empezaste tu ahorro!',
+          '25': '¡Alcanzaste el 25%!',
+          '50': '¡Llegaste a la mitad (50%)!',
+          '75': '¡Ya vas por el 75%!'
+        };
+        openShareModal(triggeredMilestone, titles[triggeredMilestone] || 'Compartir mi logro');
       }
     }
 
@@ -1018,9 +1403,21 @@
 
       // Modales principales
       document.getElementById('btn-open-pro').addEventListener('click', openProModal);
+      document.getElementById('btn-open-share').addEventListener('click', () => openShareModal());
       document.getElementById('btn-open-settings').addEventListener('click', () => {
         document.getElementById('setting-currency').value = state.currencyCode || 'COP';
         openModal('modal-settings');
+      });
+
+      // Selector de tarjetas de hitos en el modal de compartir
+      document.querySelectorAll('.milestone-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderShareCard(btn.dataset.milestone));
+      });
+      document.getElementById('btn-share-native').addEventListener('click', shareCardNative);
+      document.getElementById('btn-download-share').addEventListener('click', downloadSharePng);
+      document.getElementById('btn-share-whatsapp-text').addEventListener('click', () => {
+        const text = encodeURIComponent(getShareMessageText());
+        window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
       });
 
       // Botón instalar PWA
